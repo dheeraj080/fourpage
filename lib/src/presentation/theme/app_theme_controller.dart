@@ -29,6 +29,12 @@ class AppThemeController extends ChangeNotifier with WidgetsBindingObserver {
   /// original look - when nothing is saved or storage fails.
   Future<void> load() async {
     WidgetsBinding.instance.addObserver(this);
+    await reload();
+  }
+
+  /// Re-reads the saved choice (after a backup restore) without registering
+  /// a second lifecycle observer.
+  Future<void> reload() async {
     try {
       final saved = await AppSettingsRepository().getString(_settingKey);
       _preference = AppThemePreference.values.firstWhere(
@@ -37,6 +43,7 @@ class AppThemeController extends ChangeNotifier with WidgetsBindingObserver {
       );
     } catch (_) {}
     _applySystemChrome();
+    notifyListeners();
   }
 
   Future<void> setPreference(AppThemePreference value) async {

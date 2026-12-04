@@ -280,6 +280,25 @@ class ReadingSession {
     _updateState(_state.copyWith(bookmarks: updated));
   }
 
+  /// Re-reads highlights, bookmarks, preferences and progress from storage.
+  /// Used after restoring a backup while a book may already be open.
+  Future<void> reloadSavedData() async {
+    final pub = _state.publication;
+    if (pub == null) return;
+
+    final prefs = await _updatePreferencesUseCase.getPreferences(pub.id);
+    final annotations = await _manageAnnotationsUseCase.getAnnotations(pub.id);
+    final bookmarks = await _manageAnnotationsUseCase.getBookmarks(pub.id);
+    final savedProgress = await _progressRepository.getProgress(pub.id);
+
+    _updateState(_state.copyWith(
+      preferences: prefs,
+      annotations: annotations,
+      bookmarks: bookmarks,
+    ));
+    if (savedProgress != null) await _handleNavigateToLocator(savedProgress.locator);
+  }
+
   Future<void> _handleSearch(String query) async {
     final pub = _state.publication;
     final resolver = _resourceResolver;

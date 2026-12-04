@@ -6,9 +6,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/asset_constants.dart';
 import '../../application/session/reading_session.dart';
+import '../../data/export/annotation_exporter.dart';
 import '../../domain/entities/annotation.dart';
 import '../../domain/entities/bookmark.dart';
 import '../../domain/entities/locator.dart';
+import '../utils/annotation_export_actions.dart';
 import '../utils/saved_item_actions.dart';
 import '../../domain/entities/nav_item.dart';
 import '../../domain/entities/reader_preferences.dart';
@@ -26,6 +28,11 @@ class SakuraTocSheet extends StatefulWidget {
 
   /// Notes and highlights for this book, shown on the Notes tab.
   final List<Annotation> notes;
+
+  /// Book metadata for the export's heading and file name. Optional because
+  /// the sheet can be shown from places that only have the notes.
+  final String? bookTitle;
+  final String? author;
 
   /// Shown inline in a reader side pane: no fixed height, handle, close
   /// button or sheet corners, and choosing an item doesn't pop a route.
@@ -48,6 +55,8 @@ class SakuraTocSheet extends StatefulWidget {
     required this.chapters,
     required this.onNavigateToHref,
     this.notes = const [],
+    this.bookTitle,
+    this.author,
     this.embedded = false,
     this.session,
     this.onAnnotationsChanged,
@@ -167,6 +176,22 @@ class _SakuraTocSheetState extends State<SakuraTocSheet> {
     widget.onNavigateToHref(href);
   }
 
+  Future<void> _export() async {
+    final title = widget.bookTitle?.trim() ?? '';
+    final bookTitle = title.isEmpty ? l10n.exportFileName : title;
+    final entries = [
+      for (final note in widget.notes)
+        ExportEntry.fromAnnotation(bookTitle: bookTitle, author: widget.author, annotation: note),
+      for (final bookmark in widget.session?.state.bookmarks ?? const <Bookmark>[])
+        ExportEntry.fromBookmark(bookTitle: bookTitle, author: widget.author, bookmark: bookmark),
+    ];
+    await exportAnnotations(
+      context,
+      fileName: l10n.exportFileNameForBook(bookTitle),
+      entries: entries,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.embedded) return _sheet(context);
@@ -205,10 +230,30 @@ class _SakuraTocSheetState extends State<SakuraTocSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _tabButton(l10n.chapters, 0),
-                const SizedBox(width: 12),
-                _tabButton(l10n.notes, 1),
-                const Spacer(),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 121),
+                          child: _tabButton(l10n.chapters, 0),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 121),
+                          child: _tabButton(l10n.notes, 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.exportNotes,
+                  onPressed: _export,
+                  icon: Icon(Icons.ios_share_rounded, size: 20, color: _colors.muted),
+                ),
                 if (!widget.embedded)
                 Semantics(
                   button: true,
@@ -248,7 +293,7 @@ class _SakuraTocSheetState extends State<SakuraTocSheet> {
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _tab = index),
         child: SizedBox(
-          width: 121,
+          width: double.infinity,
           height: 55,
           child: Column(
             children: [

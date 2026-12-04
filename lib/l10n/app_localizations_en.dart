@@ -1494,4 +1494,121 @@ class AppLocalizationsEn extends AppLocalizations {
   String renamedBookTo(String title) {
     return 'Renamed to $title';
   }
+
+  @override
+  String get exportNotes => 'Export notes';
+
+  @override
+  String get exportNotesDescription =>
+      'Highlights, notes and bookmarks, with the book title and where they are.';
+
+  @override
+  String get exportMarkdown => 'Markdown (.md)';
+
+  @override
+  String get exportMarkdownSubtitle => 'Readable in any text app';
+
+  @override
+  String get exportCsv => 'CSV (.csv)';
+
+  @override
+  String get exportCsvSubtitle => 'Opens in Numbers, Excel or Sheets';
+
+  @override
+  String get exportNothing => 'No notes to export yet';
+
+  @override
+  String get exportFailed => 'Couldn\'t export notes';
+
+  @override
+  String get exportFileName => 'Fourpage notes';
+
+  @override
+  String exportFileNameForBook(String title) {
+    return '$title notes';
+  }
+
+  @override
+  String get backupLibrary => 'Back up notes & progress';
+
+  @override
+  String get backupLibraryCaption =>
+      'Notes, reading progress and settings. Book files stay where they are.';
+
+  @override
+  String get backupSaveTitle => 'Save Fourpage backup';
+
+  @override
+  String get backupFileName => 'Fourpage backup';
+
+  @override
+  String get backupDone => 'Backup saved';
+
+  @override
+  String get backupFailed => 'Couldn\'t save the backup';
+
+  @override
+  String get restoreBackup => 'Restore from backup';
+
+  @override
+  String get restoreBackupCaption =>
+      'Bring back notes, progress and settings from a .fourpage file.';
+
+  @override
+  String get restorePickTitle => 'Choose a Fourpage backup';
+
+  @override
+  String get restoreNotBackup => 'That file isn\'t a Fourpage backup';
+
+  @override
+  String get restoreNewerVersion =>
+      'This backup was made by a newer version of Fourpage';
+
+  @override
+  String get restoreDamaged => 'This backup is damaged and can\'t be opened';
+
+  @override
+  String get restoreFailed => 'Couldn\'t restore the backup';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String restoreSummary(int notes, int books) {
+    return '$notes saved items and progress for $books books, plus app settings.';
+  }
+
+  @override
+  String get restoreMerge => 'Merge with this device';
+
+  @override
+  String get restoreMergeSubtitle =>
+      'Keep what is here and add anything missing';
+
+  @override
+  String get restoreReplace => 'Replace notes & progress';
+
+  @override
+  String get restoreReplaceSubtitle => 'Remove what is here first';
+
+  @override
+  String get restoreReplaceTitle => 'Replace notes and progress?';
+
+  @override
+  String get restoreReplaceBody =>
+      'Notes, highlights, bookmarks and reading progress on this device will be removed and replaced with the backup. Book files stay. This can\'t be undone.';
+
+  @override
+  String get restoreReplaceConfirm => 'Replace';
+
+  @override
+  String restoreDone(int count) {
+    return 'Restored $count items';
+  }
+
+  @override
+  String get restoreNoChanges => 'Nothing new to restore';
+
+  @override
+  String get restoreNothing => 'Nothing to restore in this backup';
 }

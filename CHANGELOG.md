@@ -6,6 +6,15 @@ All notable changes to Fourpage. The format follows
 
 ## [Unreleased]
 
+### Added
+- Open EPUB, PDF, Word, text, Markdown and HTML files from another app or share
+  them to Fourpage on Android; the files land in the library and note and
+  progress are reattached when it is the same book.
+- Export highlights, notes and bookmarks as Markdown or CSV from Saved or a
+  book's Chapters & Notes sheet.
+- Back up notes, reading progress and app settings to a `.fourpage` file and
+  restore it by merging or replacing; book files stay on the device.
+
 ## [1.0.14] - 2026-11-27
 
 ### Fixed

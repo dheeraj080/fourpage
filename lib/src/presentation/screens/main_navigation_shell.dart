@@ -12,6 +12,8 @@ import '../layout/app_nav_rail.dart';
 import '../layout/browse_insets.dart';
 import '../platform/app_haptics.dart';
 import '../layout/window_class.dart';
+import '../platform/incoming_files_bridge.dart';
+import '../utils/book_import_actions.dart';
 import '../widgets/app_chrome.dart';
 import '../widgets/update_dialog.dart';
 import 'home_screen.dart';
@@ -64,12 +66,51 @@ class MainNavigationShellState extends State<MainNavigationShell> {
     // Once per app open, a few seconds after start so it doesn't compete
     // with the library loading.
     _lifecycle = AppLifecycleListener(onResume: () {
+      if (!mounted) return;
       // Tapped the update notification while the app was in the background.
-      if (mounted) handleUpdateNotificationTap(context);
+      handleUpdateNotificationTap(context);
+      // "Open with" while the app was already running.
+      _drainIncomingFiles();
     });
     _updateCheck = Timer(const Duration(seconds: 4), () {
       if (mounted) autoCheckForUpdates(context);
     });
+
+    // Files opened from another app before launch, and any that arrive while
+    // this screen is alive (Kotlin pings to skip waiting for a resume).
+    IncomingFilesBridge.setHandler(_drainIncomingFiles);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _drainIncomingFiles());
+  }
+
+  bool _drainingIncoming = false;
+  final List<IncomingFile> _incomingQueue = [];
+  Timer? _incomingRetry;
+
+  /// Imports book files handed over by an Android "Open with" or share
+  /// intent. Kotlin copies them into the cache first, so a resume right before
+  /// the copy finishes just finds an empty queue; the ping covers that.
+  Future<void> _drainIncomingFiles() async {
+    if (!mounted) return;
+    _incomingQueue.addAll(await IncomingFilesBridge.take());
+    if (_incomingQueue.isEmpty || !mounted || _drainingIncoming) return;
+    if (BookImportActions.isRunning) {
+      // Another import owns the messenger; come back once it is done.
+      _incomingRetry ??= Timer(const Duration(milliseconds: 800), () {
+        _incomingRetry = null;
+        _drainIncomingFiles();
+      });
+      return;
+    }
+
+    _drainingIncoming = true;
+    final batch = List<IncomingFile>.of(_incomingQueue);
+    _incomingQueue.clear();
+    try {
+      await BookImportActions.importIncomingFiles(context, batch);
+    } finally {
+      _drainingIncoming = false;
+    }
+    if (_incomingQueue.isNotEmpty) _drainIncomingFiles();
   }
 
   @override
@@ -77,7 +118,9 @@ class MainNavigationShellState extends State<MainNavigationShell> {
     _mainPages.removeListener(_syncPillToPage);
     _mainPages.dispose();
     _updateCheck?.cancel();
+    _incomingRetry?.cancel();
     _lifecycle?.dispose();
+    IncomingFilesBridge.clearHandler();
     super.dispose();
   }
 

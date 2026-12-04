@@ -1,5 +1,6 @@
-/// The two ways to add books - pick files, scan a folder - shared by the
-/// Import dialog and onboarding so both behave (and report) identically.
+/// The ways to add books - pick files, scan a folder, or receive a file from
+/// another app - shared by the Import dialog, onboarding and Android intents
+/// so all behave (and report) identically.
 library;
 
 import 'dart:io';
@@ -10,6 +11,7 @@ import '../../../l10n/l10n.dart';
 
 import '../../data/importers/document_converter.dart';
 import '../platform/folder_tree.dart';
+import '../platform/incoming_files_bridge.dart';
 import '../state/library_controller.dart';
 import '../theme/app_colors.dart';
 import 'folder_scanner.dart';
@@ -44,6 +46,15 @@ class BookImportActions {
   /// the chosen files. Shows the result as a snackbar on [context].
   static Future<ImportOutcome> pickFiles(BuildContext context) => _once(() => _pickFiles(context));
 
+  /// Imports book files received through an Android "Open with" or share
+  /// intent. Kotlin already copied them into the app cache; they're removed
+  /// again once imported (or failed). [context] is only used for the result
+  /// snackbar, so a caller without UI (or a test) can pass null.
+  static Future<ImportOutcome> importIncomingFiles(BuildContext? context, List<IncomingFile> files) => _once(() {
+        final messenger = context == null ? null : ScaffoldMessenger.maybeOf(context);
+        return _importIncoming(messenger, files);
+      });
+
   /// Asks for folder access (Android), lets the user pick a folder and
   /// imports every supported document inside it.
   static Future<ImportOutcome> scanFolder(BuildContext context) => _once(() => _scanFolder(context));
@@ -51,6 +62,9 @@ class BookImportActions {
   // One import at a time: a second tap while the picker is open or books
   // are importing would open a second picker (the plugin throws) or import twice.
   static bool _running = false;
+
+  /// True while an import is in progress (incoming files wait for it).
+  static bool get isRunning => _running;
 
   static Future<ImportOutcome> _once(Future<ImportOutcome> Function() run) async {
     if (_running) return const ImportOutcome(cancelled: true);
@@ -63,7 +77,7 @@ class BookImportActions {
   }
 
   static Future<ImportOutcome> _pickFiles(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final List<PlatformFile> files;
     try {
       files = await FilePicker.pickFiles(
@@ -71,7 +85,7 @@ class BookImportActions {
         allowedExtensions: LibraryController.importableExtensions,
       );
     } catch (e) {
-      _show(messenger, l10n.filePickerError('$e'), error: true);
+      if (messenger != null) _show(messenger, l10n.filePickerError('$e'), error: true);
       return const ImportOutcome(failed: 1);
     }
     if (files.isEmpty) return const ImportOutcome(cancelled: true);
@@ -84,12 +98,7 @@ class BookImportActions {
     for (final file in files) {
       try {
         final bytes = await file.readAsBytes();
-        if (bytes.isEmpty) throw UnsupportedDocumentException(file.name, UnsupportedReason.emptyFile);
-        final result = await LibraryController.instance.importDocument(
-          fileName: file.name,
-          bytes: bytes,
-          folderPath: file.path != null ? File(file.path!).parent.path : null,
-        );
+        final result = await _importBytes(file.name, bytes, file.path != null ? File(file.path!).parent.path : null);
         if (result.added) {
           lastTitle = result.item.publication.metadata.title;
           imported++;
@@ -104,18 +113,84 @@ class BookImportActions {
       }
     }
 
-    if (imported > 0 && failures.isEmpty) {
-      _show(messenger, imported == 1 ? l10n.addedBook(lastTitle ?? '') : l10n.addedBooks(imported));
-    } else if (imported > 0) {
-      _show(messenger, l10n.addedWithFailures(imported, failures.length, failures.first), warn: true);
-    } else if (duplicates > 0 && failures.isEmpty) {
-      _show(
-        messenger,
-        duplicates == 1 ? l10n.alreadyInLibrary(duplicateTitle ?? '') : l10n.alreadyInLibraryCount(duplicates),
-        warn: true,
-      );
-    } else {
-      _show(messenger, failures.isEmpty ? l10n.nothingImported : failures.first, error: true);
+    return _report(
+      messenger,
+      imported: imported,
+      duplicates: duplicates,
+      failures: failures,
+      lastTitle: lastTitle,
+      duplicateTitle: duplicateTitle,
+    );
+  }
+
+  static Future<ImportOutcome> _importIncoming(ScaffoldMessengerState? messenger, List<IncomingFile> files) async {
+    if (files.isEmpty) return const ImportOutcome(cancelled: true);
+
+    var imported = 0;
+    var duplicates = 0;
+    final failures = <String>[];
+    String? lastTitle;
+    String? duplicateTitle;
+    for (final incoming in files) {
+      final file = File(incoming.path);
+      try {
+        final bytes = await file.readAsBytes();
+        final result = await _importBytes(incoming.name, bytes, null);
+        if (result.added) {
+          lastTitle = result.item.publication.metadata.title;
+          imported++;
+        } else {
+          duplicateTitle = result.item.publication.metadata.title;
+          duplicates++;
+        }
+      } on UnsupportedDocumentException catch (e) {
+        failures.add('${e.fileName}: ${describeUnsupported(e.reason)}');
+      } catch (e) {
+        failures.add('${incoming.name}: couldn\'t be read ($e)');
+      } finally {
+        try {
+          if (await file.exists()) await file.delete();
+        } catch (_) {}
+      }
+    }
+
+    return _report(
+      messenger,
+      imported: imported,
+      duplicates: duplicates,
+      failures: failures,
+      lastTitle: lastTitle,
+      duplicateTitle: duplicateTitle,
+    );
+  }
+
+  static Future<({BookItem item, bool added})> _importBytes(String name, List<int> bytes, String? folderPath) {
+    if (bytes.isEmpty) throw UnsupportedDocumentException(name, UnsupportedReason.emptyFile);
+    return LibraryController.instance.importDocument(fileName: name, bytes: bytes, folderPath: folderPath);
+  }
+
+  static ImportOutcome _report(
+    ScaffoldMessengerState? messenger, {
+    required int imported,
+    required int duplicates,
+    required List<String> failures,
+    String? lastTitle,
+    String? duplicateTitle,
+  }) {
+    if (messenger != null) {
+      if (imported > 0 && failures.isEmpty) {
+        _show(messenger, imported == 1 ? l10n.addedBook(lastTitle ?? '') : l10n.addedBooks(imported));
+      } else if (imported > 0) {
+        _show(messenger, l10n.addedWithFailures(imported, failures.length, failures.first), warn: true);
+      } else if (duplicates > 0 && failures.isEmpty) {
+        _show(
+          messenger,
+          duplicates == 1 ? l10n.alreadyInLibrary(duplicateTitle ?? '') : l10n.alreadyInLibraryCount(duplicates),
+          warn: true,
+        );
+      } else {
+        _show(messenger, failures.isEmpty ? l10n.nothingImported : failures.first, error: true);
+      }
     }
     return ImportOutcome(imported: imported, failed: failures.length, lastTitle: lastTitle);
   }

@@ -122,6 +122,28 @@ class AppPreferences extends ChangeNotifier {
   /// Left and right padding around the book text, for every book.
   double get readerPadding => _readerPadding;
 
+  /// Re-reads every setting from storage (used after a backup restore).
+  /// Missing keys fall back to their defaults instead of keeping stale values.
+  Future<void> reload() async {
+    _librarySort = LibrarySort.recentlyAdded;
+    _swipeHaptics = true;
+    _readerDefaults = const ReaderPreferences();
+    _readerThemeChosen = false;
+    _dynamicBookBackground = false;
+    _readerContentsPaneOpen = true;
+    _readerSettingsPaneOpen = true;
+    _readerPadding = UIConstants.readerTextPadding;
+    _hapticsEnabled = true;
+    _hapticStrength = HapticStrength.medium;
+    _breakMinutes = 30;
+    _dailyReminder = -1;
+    _notificationSound = 'default';
+    _notificationSoundName = null;
+    _language = 'en';
+    _loaded = false;
+    await load();
+  }
+
   Future<void> load() async {
     if (_loaded) return;
     _loaded = true;

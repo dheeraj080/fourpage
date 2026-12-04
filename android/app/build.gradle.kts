@@ -58,16 +58,6 @@ android {
         buildConfig = true
     }
 
-    // Sideloaded APKs are downloaded directly, so compress the native
-    // libraries instead of storing them uncompressed. Android extracts them
-    // once on install, which trades a little install time and storage for a
-    // much smaller download.
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
-    }
-
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
@@ -100,6 +90,16 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// GitHub builds are sideloaded as APKs, so compress the native libraries
+// instead of storing them uncompressed. Android extracts them once on install,
+// trading a little install time and storage for a much smaller download. Play
+// builds keep the default packaging.
+androidComponents {
+    onVariants(selector().withFlavor("store", "github")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
 }
 
 dependencies {

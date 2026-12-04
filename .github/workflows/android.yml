@@ -45,12 +45,20 @@ jobs:
       - name: Test
         run: flutter test --timeout 180s
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build release APKs
+        run: >-
+          flutter build apk
+          --release
+          --flavor github
+          --split-per-abi
+          --target-platform android-arm,android-arm64
 
-      - name: Upload APK
+      - name: Show APK sizes
+        run: ls -lh build/app/outputs/flutter-apk/*.apk
+
+      - name: Upload APKs
         uses: actions/upload-artifact@v5
         with:
-          name: fourpage-debug-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          name: fourpage-release-apks
+          path: build/app/outputs/flutter-apk/*-release.apk
           if-no-files-found: error

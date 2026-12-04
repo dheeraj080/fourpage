@@ -58,6 +58,16 @@ android {
         buildConfig = true
     }
 
+    // Sideloaded APKs are downloaded directly, so compress the native
+    // libraries instead of storing them uncompressed. Android extracts them
+    // once on install, which trades a little install time and storage for a
+    // much smaller download.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {

@@ -2565,6 +2565,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Renamed to {title}'**
   String renamedBookTo(String title);
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export notes'**
+  String get exportNotes;
+
+  /// No description provided for @exportNotesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights, notes and bookmarks, with the book title and where they are.'**
+  String get exportNotesDescription;
+
+  /// No description provided for @exportMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown (.md)'**
+  String get exportMarkdown;
+
+  /// No description provided for @exportMarkdownSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable in any text app'**
+  String get exportMarkdownSubtitle;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV (.csv)'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in Numbers, Excel or Sheets'**
+  String get exportCsvSubtitle;
+
+  /// No description provided for @exportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes to export yet'**
+  String get exportNothing;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export notes'**
+  String get exportFailed;
+
+  /// No description provided for @exportFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fourpage notes'**
+  String get exportFileName;
+
+  /// No description provided for @exportFileNameForBook.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} notes'**
+  String exportFileNameForBook(String title);
+
+  /// No description provided for @backupLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up notes & progress'**
+  String get backupLibrary;
+
+  /// No description provided for @backupLibraryCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, reading progress and settings. Book files stay where they are.'**
+  String get backupLibraryCaption;
+
+  /// No description provided for @backupSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Fourpage backup'**
+  String get backupSaveTitle;
+
+  /// No description provided for @backupFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fourpage backup'**
+  String get backupFileName;
+
+  /// No description provided for @backupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupDone;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the backup'**
+  String get backupFailed;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreBackupCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back notes, progress and settings from a .fourpage file.'**
+  String get restoreBackupCaption;
+
+  /// No description provided for @restorePickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Fourpage backup'**
+  String get restorePickTitle;
+
+  /// No description provided for @restoreNotBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a Fourpage backup'**
+  String get restoreNotBackup;
+
+  /// No description provided for @restoreNewerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Fourpage'**
+  String get restoreNewerVersion;
+
+  /// No description provided for @restoreDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged and can\'t be opened'**
+  String get restoreDamaged;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore the backup'**
+  String get restoreFailed;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{notes} saved items and progress for {books} books, plus app settings.'**
+  String restoreSummary(int notes, int books);
+
+  /// No description provided for @restoreMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with this device'**
+  String get restoreMerge;
+
+  /// No description provided for @restoreMergeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what is here and add anything missing'**
+  String get restoreMergeSubtitle;
+
+  /// No description provided for @restoreReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace notes & progress'**
+  String get restoreReplace;
+
+  /// No description provided for @restoreReplaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove what is here first'**
+  String get restoreReplaceSubtitle;
+
+  /// No description provided for @restoreReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace notes and progress?'**
+  String get restoreReplaceTitle;
+
+  /// No description provided for @restoreReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, highlights, bookmarks and reading progress on this device will be removed and replaced with the backup. Book files stay. This can\'t be undone.'**
+  String get restoreReplaceBody;
+
+  /// No description provided for @restoreReplaceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get restoreReplaceConfirm;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} items'**
+  String restoreDone(int count);
+
+  /// No description provided for @restoreNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to restore'**
+  String get restoreNoChanges;
+
+  /// No description provided for @restoreNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to restore in this backup'**
+  String get restoreNothing;
 }
 
 class _AppLocalizationsDelegate

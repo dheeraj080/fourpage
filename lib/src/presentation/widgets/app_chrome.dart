@@ -93,9 +93,13 @@ class SegmentedTopBar extends StatelessWidget {
   final Widget leading;
   final Widget middle;
   final Widget trailing;
+
+  /// Optional extra segment between the middle and [trailing] ones.
+  final Widget? beforeTrailing;
   final VoidCallback? onLeadingTap;
   final VoidCallback? onMiddleTap;
   final VoidCallback? onTrailingTap;
+  final VoidCallback? onBeforeTrailingTap;
 
   static double height = 57;
   static double _sideWidth = 56;
@@ -107,9 +111,11 @@ class SegmentedTopBar extends StatelessWidget {
     required this.leading,
     required this.middle,
     required this.trailing,
+    this.beforeTrailing,
     this.onLeadingTap,
     this.onMiddleTap,
     this.onTrailingTap,
+    this.onBeforeTrailingTap,
   });
 
   Widget _segment({
@@ -161,6 +167,15 @@ class SegmentedTopBar extends StatelessWidget {
           ),
         ),
         SizedBox(width: _gap),
+        if (beforeTrailing != null) ...[
+          _segment(
+            width: _sideWidth,
+            radius: BorderRadius.zero,
+            onTap: onBeforeTrailingTap,
+            child: beforeTrailing!,
+          ),
+          SizedBox(width: _gap),
+        ],
         _segment(
           width: _sideWidth,
           radius: BorderRadius.only(
@@ -195,10 +210,14 @@ class BrowseTopBar extends StatelessWidget {
   final VoidCallback onSearchTap;
   final VoidCallback onAddTap;
 
+  /// Shows a share segment before the add button (Saved: export notes).
+  final VoidCallback? onExportTap;
+
   const BrowseTopBar({
     super.key,
     required this.onSearchTap,
     required this.onAddTap,
+    this.onExportTap,
   });
 
   @override
@@ -218,6 +237,10 @@ class BrowseTopBar extends StatelessWidget {
         ),
         onMiddleTap: onSearchTap,
         onTrailingTap: onAddTap,
+        beforeTrailing: onExportTap == null
+            ? null
+            : Icon(Icons.ios_share_rounded, size: 20, color: AppColors.fg, semanticLabel: l10n.exportNotes),
+        onBeforeTrailingTap: onExportTap,
       ),
     );
   }

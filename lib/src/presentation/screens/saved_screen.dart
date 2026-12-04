@@ -7,12 +7,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../aread.dart';
+import '../../data/export/annotation_exporter.dart';
 import '../state/library_controller.dart';
 import '../layout/adaptive_sheet.dart';
 import '../layout/browse_insets.dart';
 import '../layout/max_width.dart';
 import '../layout/window_class.dart';
 import '../theme/app_colors.dart';
+import '../utils/annotation_export_actions.dart';
 import '../utils/reader_launcher.dart';
 import '../utils/saved_item_actions.dart';
 import '../widgets/add_book_dialog.dart';
@@ -176,6 +178,33 @@ class _SavedScreenState extends State<SavedScreen> {
 
   void _openSearch() => openBookSearch(context);
 
+  /// Every highlight, note and bookmark in the library, grouped by book.
+  Future<void> _exportAll() async {
+    final entries = <ExportEntry>[];
+    for (final book in LibraryController.instance.books) {
+      final metadata = book.publication.metadata;
+      final author = metadata.authors.isEmpty ? null : metadata.authors.join(', ');
+      final state = book.session.state;
+      for (final annotation in state.annotations) {
+        if (_hidden.contains(annotation.id)) continue;
+        entries.add(ExportEntry.fromAnnotation(
+          bookTitle: metadata.title,
+          author: author,
+          annotation: annotation,
+        ));
+      }
+      for (final bookmark in state.bookmarks) {
+        if (_hidden.contains(bookmark.id)) continue;
+        entries.add(ExportEntry.fromBookmark(
+          bookTitle: metadata.title,
+          author: author,
+          bookmark: bookmark,
+        ));
+      }
+    }
+    await exportAnnotations(context, fileName: l10n.exportFileName, entries: entries);
+  }
+
   void _showAddBookDialog() {
     showDialog(context: context, builder: (_) => const AddBookDialog());
   }
@@ -216,7 +245,7 @@ class _SavedScreenState extends State<SavedScreen> {
           backgroundColor: AppColors.figmaBackground,
           body: Column(
             children: [
-              BrowseTopBar(onSearchTap: _openSearch, onAddTap: _showAddBookDialog),
+              BrowseTopBar(onSearchTap: _openSearch, onAddTap: _showAddBookDialog, onExportTap: _exportAll),
               const SizedBox(height: 5),
               UnderlineTabs(
                 labels: [l10n.bookmark, l10n.quotes, l10n.notes],

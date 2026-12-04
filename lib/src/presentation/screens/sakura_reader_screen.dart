@@ -1677,6 +1677,8 @@ class _SakuraReaderScreenState extends State<SakuraReaderScreen>
         currentHref: _currentChapterHref,
         chapters: _toc,
         notes: _session.state.annotations,
+        bookTitle: widget.book.publication.metadata.title,
+        author: widget.book.publication.metadata.authors.join(', '),
         onNavigateToHref: (href) => _epubController.display(cfi: href),
       ),
     );
@@ -1865,6 +1867,8 @@ class _SakuraReaderScreenState extends State<SakuraReaderScreen>
               embedded: true,
               chapters: _toc,
               notes: _session.state.annotations,
+              bookTitle: widget.book.publication.metadata.title,
+              author: widget.book.publication.metadata.authors.join(', '),
               onNavigateToHref: (href) => _epubController.display(cfi: href),
             ),
           ),

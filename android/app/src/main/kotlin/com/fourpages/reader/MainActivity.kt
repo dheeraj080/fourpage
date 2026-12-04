@@ -37,6 +37,7 @@ class MainActivity : FlutterActivity() {
     private var systemChannel: SystemChannel? = null
     private var appUpdater: AppUpdater? = null
     private var flavorChannels: FlavorChannels? = null
+    private var incomingFiles: IncomingFiles? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +75,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         registerPdfChannel(flutterEngine)
         systemChannel = SystemChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        incomingFiles = IncomingFiles(this, flutterEngine.dartExecutor.binaryMessenger)
         EpubUnpacker(flutterEngine.dartExecutor.binaryMessenger)
         NativeReaderChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         appUpdater = AppUpdater(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -182,6 +184,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         systemChannel?.onNewIntent(intent)
+        incomingFiles?.onNewIntent(intent)
     }
 
     override fun onResume() {

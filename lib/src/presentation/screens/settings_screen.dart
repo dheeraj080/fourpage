@@ -23,6 +23,7 @@ import '../widgets/update_dialog.dart';
 import 'app_guide_screen.dart';
 import '../state/usage_tracker.dart';
 import '../utils/book_import_actions.dart';
+import '../utils/backup_actions.dart';
 import '../utils/library_sort.dart';
 import 'reading_stats_screen.dart';
 import '../utils/folder_scanner.dart';
@@ -597,6 +598,18 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           label: l10n.readingStats,
           icon: Icons.insights_rounded,
           onTap: () => _push(const ReadingStatsScreen()),
+        ),
+        _ActionRow(
+          label: l10n.backupLibrary,
+          caption: l10n.backupLibraryCaption,
+          icon: Icons.cloud_upload_outlined,
+          onTap: () => backupLibrary(context),
+        ),
+        _ActionRow(
+          label: l10n.restoreBackup,
+          caption: l10n.restoreBackupCaption,
+          icon: Icons.cloud_download_outlined,
+          onTap: () => restoreBackup(context),
         ),
         _ActionRow(label: l10n.resetLibrary, icon: Icons.delete_sweep_outlined, onTap: _resetLibrary, danger: true),
       ],

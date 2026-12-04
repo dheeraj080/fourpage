@@ -32,7 +32,8 @@ class BookItem {
   final String? folderPath;
 
   /// Saved progress (0..1) from the database, shown until [session] is open.
-  final double? savedProgress;
+  /// Mutable so a restored backup can refresh it before the book is loaded.
+  double? savedProgress;
 
   // At launch the library lists books from the database right away and
   // reads/parses each EPUB file afterwards (LibraryController.ensureLoaded).
@@ -798,6 +799,37 @@ class LibraryController extends ChangeNotifier {
   Future<void> applyPreferencesToAllBooks(ReaderPreferences prefs) async {
     for (final book in _books) {
       await book.session.dispatchCommand(UpdatePreferencesCommand(prefs));
+    }
+    notifyListeners();
+  }
+
+  /// Re-reads everything a restored backup can change: shelves, saved titles,
+  /// last-opened times, reading progress and each open session's notes and
+  /// bookmarks. Book files and the catalog are left alone.
+  Future<void> reloadAfterRestore() async {
+    _lastOpened.clear();
+    await _loadLastOpened();
+    _titleOverrides.clear();
+    await _loadTitleOverrides();
+    for (final book in _books) {
+      final titled = _withStoredTitle(book.publication);
+      if (!identical(titled, book.publication)) book.publication = titled;
+    }
+    try {
+      _shelves = ShelfCollection.decode(await _settingsRepo.getString(_keyShelves));
+    } catch (e) {
+      debugPrint('Restore: could not reload shelves: $e');
+    }
+    for (final book in _books) {
+      final saved = await _progressRepository.getProgress(book.publication.id);
+      if (book.isPdf) {
+        book.pdfPage = saved?.locator.locations.position ?? 0;
+        book.pdfProgress = (saved?.percentage ?? 0) / 100;
+      } else if (book.isLoaded) {
+        await book.session.reloadSavedData();
+      } else {
+        book.savedProgress = saved == null ? null : saved.percentage / 100;
+      }
     }
     notifyListeners();
   }

@@ -872,5 +872,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exportNotes": "Export notes",
+  "exportNotesDescription": "Highlights, notes and bookmarks, with the book title and where they are.",
+  "exportMarkdown": "Markdown (.md)",
+  "exportMarkdownSubtitle": "Readable in any text app",
+  "exportCsv": "CSV (.csv)",
+  "exportCsvSubtitle": "Opens in Numbers, Excel or Sheets",
+  "exportNothing": "No notes to export yet",
+  "exportFailed": "Couldn't export notes",
+  "exportFileName": "Fourpage notes",
+  "exportFileNameForBook": "{title} notes",
+  "@exportFileNameForBook": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "backupLibrary": "Back up notes & progress",
+  "backupLibraryCaption": "Notes, reading progress and settings. Book files stay where they are.",
+  "backupSaveTitle": "Save Fourpage backup",
+  "backupFileName": "Fourpage backup",
+  "backupDone": "Backup saved",
+  "backupFailed": "Couldn't save the backup",
+  "restoreBackup": "Restore from backup",
+  "restoreBackupCaption": "Bring back notes, progress and settings from a .fourpage file.",
+  "restorePickTitle": "Choose a Fourpage backup",
+  "restoreNotBackup": "That file isn't a Fourpage backup",
+  "restoreNewerVersion": "This backup was made by a newer version of Fourpage",
+  "restoreDamaged": "This backup is damaged and can't be opened",
+  "restoreFailed": "Couldn't restore the backup",
+  "restoreTitle": "Restore this backup?",
+  "restoreSummary": "{notes} saved items and progress for {books} books, plus app settings.",
+  "@restoreSummary": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "books": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreMerge": "Merge with this device",
+  "restoreMergeSubtitle": "Keep what is here and add anything missing",
+  "restoreReplace": "Replace notes & progress",
+  "restoreReplaceSubtitle": "Remove what is here first",
+  "restoreReplaceTitle": "Replace notes and progress?",
+  "restoreReplaceBody": "Notes, highlights, bookmarks and reading progress on this device will be removed and replaced with the backup. Book files stay. This can't be undone.",
+  "restoreReplaceConfirm": "Replace",
+  "restoreDone": "Restored {count} items",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNoChanges": "Nothing new to restore",
+  "restoreNothing": "Nothing to restore in this backup"
 }

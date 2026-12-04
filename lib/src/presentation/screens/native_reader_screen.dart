@@ -2020,6 +2020,8 @@ class _NativeReaderScreenState extends State<NativeReaderScreen>
         currentHref: _currentChapterHref,
         chapters: _toc,
         notes: _session.state.annotations,
+        bookTitle: widget.book.publication.metadata.title,
+        author: widget.book.publication.metadata.authors.join(', '),
         onNavigateToHref: _navigateToHref,
         session: _session,
         onAnnotationsChanged: () async {
@@ -2223,6 +2225,8 @@ class _NativeReaderScreenState extends State<NativeReaderScreen>
               embedded: true,
               chapters: _toc,
               notes: _session.state.annotations,
+              bookTitle: widget.book.publication.metadata.title,
+              author: widget.book.publication.metadata.authors.join(', '),
               onNavigateToHref: _navigateToHref,
               session: _session,
               onAnnotationsChanged: () async {

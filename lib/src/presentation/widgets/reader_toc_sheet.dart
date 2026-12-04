@@ -3,7 +3,9 @@ import '../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../aread.dart';
+import '../../data/export/annotation_exporter.dart';
 import '../theme/app_colors.dart';
+import '../utils/annotation_export_actions.dart';
 import 'epub_controller.dart';
 
 class ReaderTocSheet extends StatefulWidget {
@@ -44,6 +46,22 @@ class _ReaderTocSheetState extends State<ReaderTocSheet> with SingleTickerProvid
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _export() async {
+    final metadata = widget.publication.metadata;
+    final author = metadata.authors.isEmpty ? null : metadata.authors.join(', ');
+    final entries = [
+      for (final annotation in widget.annotations)
+        ExportEntry.fromAnnotation(bookTitle: metadata.title, author: author, annotation: annotation),
+      for (final bookmark in widget.bookmarks)
+        ExportEntry.fromBookmark(bookTitle: metadata.title, author: author, bookmark: bookmark),
+    ];
+    await exportAnnotations(
+      context,
+      fileName: l10n.exportFileNameForBook(metadata.title),
+      entries: entries,
+    );
   }
 
   @override
@@ -96,6 +114,12 @@ class _ReaderTocSheetState extends State<ReaderTocSheet> with SingleTickerProvid
                   Tab(text: l10n.notes),
                 ],
               ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: l10n.exportNotes,
+                onPressed: _export,
+                icon: Icon(Icons.ios_share_rounded, size: 18, color: AppColors.fg),
               ),
               if (!widget.embedded)
               GestureDetector(

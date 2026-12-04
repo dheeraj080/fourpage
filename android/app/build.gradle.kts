@@ -92,6 +92,16 @@ flutter {
     source = "../.."
 }
 
+// GitHub builds are sideloaded as APKs, so compress the native libraries
+// instead of storing them uncompressed. Android extracts them once on install,
+// trading a little install time and storage for a much smaller download. Play
+// builds keep the default packaging.
+androidComponents {
+    onVariants(selector().withFlavor("store", "github")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 dependencies {
     implementation(project(":reader"))
     "playstoreImplementation"("com.google.android.play:app-update:2.1.0")

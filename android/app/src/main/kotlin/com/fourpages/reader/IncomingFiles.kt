@@ -146,6 +146,8 @@ class IncomingFiles(private val activity: Activity, messenger: BinaryMessenger) 
             "text/html" -> ".html"
             "application/msword" -> ".doc"
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> ".docx"
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" -> ".pptx"
+            "application/vnd.ms-powerpoint" -> ".ppt"
             else -> return name
         }
         return name + ext

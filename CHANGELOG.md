@@ -14,6 +14,13 @@ All notable changes to Fourpage. The format follows
   book's Chapters & Notes sheet.
 - Back up notes, reading progress and app settings to a `.fourpage` file and
   restore it by merging or replacing; book files stay on the device.
+- Import PowerPoint (`.pptx`) presentations; each slide becomes a chapter, with
+  its title and speaker notes.
+- Read the interface in Russian.
+- Adjust the gap between paragraphs in reading settings and in the reader.
+
+### Fixed
+- PDF books keep the page you were reading when the device is rotated.
 
 ## [1.0.14] - 2026-11-27
 

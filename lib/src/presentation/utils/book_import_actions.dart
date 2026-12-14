@@ -35,11 +35,12 @@ class BookImportActions {
       'EPUB',
       if (exts.contains('pdf')) 'PDF',
       l10n.wordDocx,
+      if (exts.contains('pptx')) 'PPTX',
       l10n.text,
       l10n.markdown,
       'HTML',
     ];
-    return names.join(' · ');
+    return names.join(' • ');
   }
 
   /// Opens the file picker (multi-select, every supported format) and imports
@@ -237,6 +238,8 @@ class BookImportActions {
         UnsupportedReason.unknownType => l10n.importErrorUnknownType,
         UnsupportedReason.damagedFile => l10n.importErrorDamaged,
         UnsupportedReason.notWordDocument => l10n.importErrorNotWord,
+        UnsupportedReason.legacyPresentation => l10n.importErrorLegacyPpt,
+        UnsupportedReason.notPresentation => l10n.importErrorNotPresentation,
         UnsupportedReason.emptyFile => l10n.importErrorEmpty,
         UnsupportedReason.pdfNotSupported => l10n.importErrorPdfUnsupported,
       };
